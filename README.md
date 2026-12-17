@@ -24,3 +24,38 @@ To compare the performance of neural networks and clustering techniques across d
 
 ## Project Status
 Model training and evaluation completed. Application development in progress.
+## Experimental Results
+
+### 1. Classification Results
+
+| Modality | Accuracy | Sensitivity |
+|---|---:|---:|
+| Image | 67.71% | 61.31% |
+| Text | 80.25% | 73.48%* |
+| Audio | 85.59% | 84.02% |
+
+*Text sensitivity represents positive-class recall.
+
+### 2. Regression Results
+
+| Modality | MSE | RMSE | MAE |
+|---|---:|---:|---:|
+| Image | 152.1919 | 12.3366 | 8.8227** |
+| Text | 0.9831 | 0.9915 | 0.7788 |
+| Audio | 1.4150 | 1.1895 | 0.9047 |
+
+**Image MAE is the validation MAE, not test MAE.
+
+### 3. Clustering Results
+
+| Modality | Jaccard | Dice | Silhouette |
+|---|---:|---:|---:|
+| Image | 0.1627 | 0.2724 | 0.1001 |
+| Text | 0.1960 | 0.3249 | 0.0039 |
+| Audio | 0.1244 | 0.2203 | 0.1437 |
+
+## Conclusion
+
+The experiments demonstrate the application of Artificial Neural Networks and K-Means Clustering to image, text, and audio datasets. Audio classification achieved the highest accuracy among the three classification experiments.
+
+The project highlights the potential and limitations of different machine learning approaches across multiple data modalities.
