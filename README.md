@@ -24,6 +24,7 @@ To compare the performance of neural networks and clustering techniques across d
 
 ## Project Status
 Model training and evaluation completed. Application development in progress.
+
 ## Experimental Results
 
 ### 1. Classification Results
@@ -54,8 +55,27 @@ Model training and evaluation completed. Application development in progress.
 | Text | 0.1960 | 0.3249 | 0.0039 |
 | Audio | 0.1244 | 0.2203 | 0.1437 |
 
+## Project Structure
+
+```text
+multimodal-ai-project/
+│
+├── Multimodal_AI_9_Experiments.ipynb
+├── app.py
+└── README.md
+```
+
+## How to Run the Application
+
+1. Clone this repository.
+2. Install the required Python libraries.
+3. Run the Streamlit application.
+
+```bash
+pip install streamlit tensorflow pandas numpy scikit-learn librosa
+streamlit run app.py
+```
+
 ## Conclusion
 
-The experiments demonstrate the application of Artificial Neural Networks and K-Means Clustering to image, text, and audio datasets. Audio classification achieved the highest accuracy among the three classification experiments.
-
-The project highlights the potential and limitations of different machine learning approaches across multiple data modalities.
+This project provided practical implementation of Artificial Neural Networks and K-Means Clustering across image, text, and audio datasets. It involved nine experiments covering classification, regression, and clustering, with performance evaluated using different metrics.
