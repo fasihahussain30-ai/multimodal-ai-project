@@ -1,10 +1,12 @@
 
-
 import streamlit as st
 import tensorflow as tf
 import numpy as np
 import joblib
 from PIL import Image
+import librosa
+import tempfile
+import os
 
 st.set_page_config(
     page_title="Multimodal AI Explorer",
@@ -40,6 +42,16 @@ def load_text_tools():
         "text_label_encoder.pkl"
     )
     return model, vectorizer, encoder
+
+# Load Audio Model and Tools
+@st.cache_resource
+def load_audio_tools():
+    model = tf.keras.models.load_model(
+        "audio_emotion_model.keras"
+    )
+    scaler = joblib.load("audio_scaler.pkl")
+    encoder = joblib.load("audio_label_encoder.pkl")
+    return model, scaler, encoder
 
 tab1, tab2, tab3 = st.tabs([
     "🖼️ Image AI",
@@ -144,6 +156,86 @@ with tab2:
 
 # AUDIO AI
 with tab3:
-    st.header("Audio Analysis")
-    st.write("Emotion recognition will be added here.")
+    st.header("Audio Emotion Recognition")
+    st.write(
+        "Upload a speech recording to predict its emotion."
+    )
 
+    uploaded_audio = st.file_uploader(
+        "Upload an audio file",
+        type=["wav"]
+    )
+
+    if uploaded_audio is not None:
+        st.audio(uploaded_audio, format="audio/wav")
+
+        if st.button("Predict Emotion"):
+            temp_audio_path = None
+
+            try:
+                with tempfile.NamedTemporaryFile(
+                    delete=False,
+                    suffix=".wav"
+                ) as temp_audio:
+                    temp_audio.write(uploaded_audio.getbuffer())
+                    temp_audio_path = temp_audio.name
+
+                signal, sr = librosa.load(
+                    temp_audio_path,
+                    duration=3,
+                    offset=0.5
+                )
+
+                mfcc = librosa.feature.mfcc(
+                    y=signal,
+                    sr=sr,
+                    n_mfcc=40
+                )
+
+                features = np.mean(
+                    mfcc.T,
+                    axis=0
+                ).reshape(1, -1)
+
+                model, scaler, encoder = load_audio_tools()
+
+                features_scaled = scaler.transform(features)
+
+                prediction = model.predict(
+                    features_scaled,
+                    verbose=0
+                )
+
+                predicted_index = np.argmax(prediction[0])
+
+                emotion = encoder.inverse_transform(
+                    [predicted_index]
+                )[0]
+
+                confidence = float(
+                    prediction[0][predicted_index]
+                ) * 100
+
+                st.success(
+                    f"Predicted Emotion: {emotion}"
+                )
+
+                st.write(
+                    f"Model confidence: {confidence:.2f}%"
+                )
+
+                st.caption(
+                    "Experimental prediction. Results may not always be accurate."
+                )
+
+            except Exception as e:
+                st.error(
+                    f"Could not process this audio file: {e}"
+                )
+
+            finally:
+                if (
+                    temp_audio_path
+                    and os.path.exists(temp_audio_path)
+                ):
+                    os.remove(temp_audio_path)
